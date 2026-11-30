@@ -1,0 +1,298 @@
+\documentclass[sigconf]{acmart}
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    \normalfont B\kern-0.5em{\scshape i\kern-0.25em b}\kern-0.8em\TeX}}}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\setcopyright{none}
+\makeatletter
+\renewcommand\@formatdoi[1]{\ignorespaces}
+\makeatother
+\graphicspath{{./images/}} 
+\acmConference[UCF CAP 5150]{Final Report}{Fall 2026}{Orlando, FL, USA}
+
+\begin{document}
+
+\title{Security and Usability of Multi-Factor Authentication: Foundations, Threat Modeling, and Access Control Topic 3}
+
+\author{Ryan Pendry}
+\email{ryan.pendry@ucf.edu}
+\affiliation{%
+  \institution{University of Central Florida}
+  \city{Orlando}
+  \state{Florida}
+  \country{USA}
+  \postcode{32816}
+}
+
+\begin{abstract}
+
+Multi-factor authentication (MFA) has been widely adopted, yet its mechanisms vary in security, usability, and effectiveness, introducing vulnerabilities and inconsistent user experiences. In acknowledgment of this problem, this project investigated, compared, and contrasted often-used MFA mechanisms. Research was conducted through related peer-reviewed studies and empirical data, focusing on evaluative metrics pertaining to security, attack resistance, cost, performance, and reliability. The usability of three widely used MFA applications incorporating MFA mechanisms was evaluated through first-hand testing. This project produced a documented set of summative metrics pertaining to the strengths and weaknesses associated with common MFA mechanisms. Overall, Windows Hello for Business (Face) ranked the highest and Google Authenticator ranked the lowest. Usability testing artifacts generated qualitative and quantitative measures, along with facilitating a comparative analysis of the results between each MFA mechanism, followed by a discussion of limitations, implications, and future work.
+
+\textbf{Link to Code \& Artifacts:} \href{https://github.com/ryanpendry-png/Security-and-Usability-of-Multi-Factor-Authentication}{GitHub {(all files located in Code-and-Images branch)}}
+
+\end{abstract}
+
+\maketitle
+
+\section{Introduction \& Problem Statement}
+
+In earlier days of technology, systems were often protected by a single and relatively simple password. Soon enough, there became an apparent need for a stronger solution because these passwords were too weak to solely rely on for authentication. Fast-forward to present day, and multi-factor authentication (MFA) has been embraced by the industry. MFA is the usage of two or more identity verification methods, known as factors, to provide access to resources  \cite{MicrosoftMFA2026}. Over time, especially in recent years, an increasing number of services have implemented a form of required MFA into their security portfolio, utilizing various authentication mechanisms such as one-time verification codes \cite{GoogleAuth2026}, push notifications \cite{MicrosoftAuth2026}, and facial recognition \cite{WindowsHello2026}. These services can be associated with high-risk and high-profile applications, such as banking, social media, and software as a service (SaaS) models.
+
+MFA typically relies on a combination of the most frequent authentication factors for verifying identities: something you know (e.g., password), something you have (e.g., smartphone), or something you are (e.g., biometrics) \cite{MicrosoftMFA2026}. Optional MFA application features such as Google Authenticator's Privacy Screen, Microsoft Authenticator's compatibility with other third-party accounts, and Windows Hello for Business (WHfB) offer enhanced authentication and security capabilities that add value, but only when actively leveraged \cite{GoogleAuth2026, MicrosoftAuth2026, WindowsHello2026}.
+
+However, the functionality of MFA applications can vary, similarly to the mechanisms they enable for use. While MFA as a concept intends to introduce a layer of defense, MFA mechanisms can be prone to vulnerabilities that may be exploited by threat actors, which undermine and work against their very purpose. As such, the ramifications of exploited MFA mechanisms can include compromised identities, disclosure of information to unauthorized individuals, and financial or operational consequences. Furthermore, MFA mechanisms may differ in their capabilities, user experience, and effectiveness. This variability represents a growing problem introduced by society's MFA reliance, developer initiatives to release their own MFA applications, and an array of MFA mechanisms. The following paper contributes a real-world, hands-on usability analysis presented in a readable way to all audiences.
+
+\section{Related Work}
+
+As MFA has become more widely used, the number of relevant research studies has increased in parallel. Many of these works discuss the evolution of MFA, report practical findings from testing the MFA applications or compiling user surveys, and share new solutions to improve authentication functionality and capability. For example, Ometov et al. described the progression from single-factor to two-factor authentication and ultimately MFA, discussing challenges faced from both the service provider and user perspectives \cite{OmetovMFA2018}. To add flexibility in cases where certain factors may be inconsistent or unavailable during authentication, they proposed an MFA model that applies reversed Lagrange polynomials within Shamir's Secret Sharing scheme.
+
+Additionally, Das et al. examined the growing field of MFA publications through a review of 623 academic papers \cite{DasMFAReview2019}. Notably, they found that although 300 of those papers introduced new MFA applications, only 9.1\% included usability testing with MFA users. Of the 57 studies centered on user experience, inconsistencies in reporting and methodologies were identified, alongside results that were often unfavorable toward MFA buy-in and usage.
+
+Furthermore, Klivan et al. investigated MFA recovery procedures comprising a review of 1,303 websites, creating accounts on 71 of them \cite{KlivanMFARecovery2023}. Their findings included security lapses around recovering accounts, manipulative workarounds, and outdated support documentation, motivating their recommendations for improving MFA recovery procedures through a set of best practices.
+
+In another example, Mohammed and Dziyauddin studied the relationship between the security and accuracy of MFA techniques with a focus on one-time passcodes and biometrics, including cancelable biometrics \cite{MohammedMFA2023}. They considered how identity recognition and combinations of authentication factors can cause conflicting strategies between security and usability. Their team also presented a discussion of the ongoing difficulties with MFA and what the future of the mechanism holds.
+
+\section{Methodology (Technique \& Approach)}
+
+\subsection{Research}
+
+For the research component, the UCF Library and Google Scholar were used to identify peer-reviewed articles, while vendor documentation and industry standards were reviewed for technical details. The technical aspects used to facilitate MFA mechanisms were examined, including Fast IDentity Online (FIDO) and key-based or certificate-based authentication \cite{WindowsHello2026}.
+
+\subsection{Testing and Equipment Setup}
+
+Continuing into the hands-on assessment, Google Authenticator and Microsoft Authenticator were tested using a Google Pixel 7a smartphone to authenticate against resources provided through Google and Microsoft SaaS platforms. During this testing, a series of tasks were conducted on each MFA application:
+
+\begin{enumerate}
+\item Update (if necessary) and open the latest version of the MFA application.
+\item Observe the user interface and note available options.
+\item Through a Windows-based laptop using Google Chrome and Microsoft Edge browsers, attempt to log into Gmail for testing Google Authenticator and Workday for testing Microsoft Authenticator with incorrect factors and observe the results.
+\item Repeat the previous task with correct factors and observe the results.
+\end{enumerate}
+
+WHfB was tested with a Dell Latitude 7440 laptop running Microsoft Windows 11 Enterprise with an external monitor, USB webcam, and USB keyboard attached. Assessment tasks resembled those completed for Google Authenticator and Microsoft Authenticator but performed at the laptop sign-in screen.
+
+\subsection{Pipeline}
+
+Figure~\ref{fig:pipeline} illustrates the methodology pipeline used throughout the study. Input consists of research sources (the UCF Library, Google Scholar, peer-reviewed articles, vendor documentation, and industry standards) and the selected MFA platforms. Processing steps include MFA mechanism research, metric selection and definition, application testing, data collection, scoring, and comparative analysis. Evaluation methods are divided into quantitative metrics (average total time, responsiveness, and step count), qualitative metrics rated on a 5-point Likert scale (functionality, design, visuals, and security), and a technical comparison of cost, attack resistance, and reliability. The resulting output includes security, usability, and performance findings, summative metrics, an overall ranking, limitations, recommendations, and future work.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=0.63\textheight,keepaspectratio]{Pipeline.png}
+\caption{Methodology pipeline: input, processing, evaluation methods, and output}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Evaluation Metrics}
+
+To focus on the balance between security and usability, the following qualities pertaining to speed and user experience were selected.
+
+\textbf{Quantitative metrics:}
+
+\begin{itemize}
+\item \textbf{Average total time:} Manually measured in seconds using a stopwatch.
+\item \textbf{Responsiveness:} Perceived time taken for content to load and actions to be performed as expected.
+\item \textbf{Step count:} Interactive engagements made with the device.
+\end{itemize}
+
+\textbf{Qualitative metrics, each rated on a 5-point Likert scale:}
+
+\begin{itemize}
+\item \textbf{Functionality:} Features worked as expected in a timely manner.
+\item \textbf{Design:} Usable, friendly interface with clear instructions and options.
+\item \textbf{Visuals:} Appeal of the graphics, colors, and layout.
+\item \textbf{Security:} Available features that harden the mechanism and assets.
+\end{itemize}
+
+\section{Evaluation \& Results}
+
+First, research was conducted on MFA mechanisms, confirming that WHfB and Microsoft Authenticator both support the FIDO standard, while Google Authenticator relies on the time-based one-time password (TOTP) standard \cite{MicrosoftFIDO22026, Google2Step2026}. WHfB can be key-based using asymmetric keys that are provisioned by the Trusted Platform Module (TPM) but can also leverage certificate-based and cloud Kerberos trust models \cite{MicrosoftPasswordless2026, MicrosoftWHFDeploy2026}. WHfB also uses key-based authentication for PIN- and biometric-based sign-in, with Google Authenticator using a symmetric shared secret key for TOTP \cite{RFC62382011}. Table~\ref{tab:mfa-comparison} summarizes the primary authentication mechanisms and characteristics of the evaluated MFA applications. Table~\ref{tab:quantitative-results} summarizes the quantitative evaluation criteria introduced in the methodology and is used to compare the tested MFA applications. Table~\ref{tab:qualitative-results} summarizes the qualitative evaluation criteria defined in the methodology. Scores are based on a 5-point Likert scale, where 1 indicates the lowest rating and 5 indicates the highest rating. Table~\ref{tab:cost-attack-reliability} compares the cost, attack resistance, and reliability of the tested MFA applications \cite{RFC62382011, GoogleAuth2026, MicrosoftAuth2026, MicrosoftWHFDeploy2026, MicrosoftPasswordlessExp2026}.
+
+\begin{table}[htbp]
+\caption{Comparison of evaluated MFA applications}
+\label{tab:mfa-comparison}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+\textbf{Application} & \multicolumn{1}{c}{\textbf{Mechanism}} & \multicolumn{1}{c}{\textbf{Characteristic}} \\
+\midrule
+Google Authenticator & TOTP & Offline codes \\
+Microsoft Authenticator & Push Auth & Number verification \\
+Windows Hello for Business & TPM-backed & PIN/Biometrics \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Quantitative evaluation results}
+\label{tab:quantitative-results}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Application} & \textbf{Avg. Total Time} & \textbf{Responsiveness} & \textbf{Steps} \\
+\midrule
+Google Authenticator & 15.9s & Moderate & 5 \\
+Microsoft Authenticator & 12.0s & Moderate & 5 \\
+WHfB (PIN) & 3.6s & Immediate & 3 \\
+WHfB (Face) & 2.1s & Immediate & 1 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Qualitative evaluation results}
+\label{tab:qualitative-results}
+\centering
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}
+{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Application} & \textbf{Functionality} & \textbf{Design} & \textbf{Visuals} & \textbf{Security} & \textbf{Total} \\
+\midrule
+Google Authenticator & 5 & 2 & 5 & 4 & 16 \\
+Microsoft Authenticator & 5 & 3 & 4 & 5 & 17 \\
+WHfB (PIN) & 5 & 4 & 4 & 4 & 17 \\
+WHfB (Face) & 5 & 4 & 5 & 4 & 18 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[htbp]
+\caption{Technical comparison of cost, attack resistance, and reliability}
+\label{tab:cost-attack-reliability}
+\centering
+\begin{tabular}{lp{3cm}p{5cm}p{4cm}}
+\toprule
+\textbf{Application} & \multicolumn{1}{c}{\textbf{Cost}} & \multicolumn{1}{c}{\textbf{Attack Resistance}} & \multicolumn{1}{c}{\textbf{Reliability}} \\
+\midrule
+Google Authenticator & Free, requires Android or iOS smartphone & Persistent sessions on computers may negate protection, location shown not exact, screenshot prevention & Works offline, codes saved to Google account, smartphone clock dependency\\  
+Microsoft Authenticator & Free, requires Android or iOS smartphone & Multiple screen unlocks, location shown not exact, screenshot prevention, number verification & Push prompt requires smartphone internet\\
+WHfB (PIN) & Windows OS computer with built-in TPM & Key stays on TPM, vulnerable to password fallback (unless disabled) & Consistent, password fallback, allows resets\\
+WHfB (Face) & Windows OS computer with TPM and compatible camera & Enhanced protection, key stays on TPM, vulnerable to password fallback (unless disabled), failed to recognize another person & Consistent, may vary under lighting conditions or glasses, PIN or password fallback\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Google Authenticator}
+
+Google Authenticator was already installed prior to the evaluation and opened without any additional steps necessary for an initial assessment. The application displayed options to add a Google Authenticator code using a QR code or setup key, search accounts, and manage Google accounts on the device. However, the menu to transfer codes, learn how Google Authenticator works, change settings, and visit help \& feedback required multiple attempts to open. An on-screen icon indicated that codes had been saved to the Google account. When attempting to generate screenshots through the smartphone for use as artifacts, this action was blocked and resulted in a black image. Signing into Gmail and entering the account password resulted in a 2-step verification prompt on the smartphone, which noted the account name, device, location, and time of the attempt. This prompt originated from Google prompts, not Google Authenticator. Options to indicate whether or not the attempt should be allowed were presented, along with a warning about account safety. These prompts also included a mechanism to match a number out of three choices. This prompt did not display everything without scrolling, which at first ended up only showing the ``Yes, it's me'' and hiding the ``No, don't allow'' option (Figure~\ref{fig:google-prompt}). The login location was shown as Hunters Creek, which was not exact. Choosing not to allow the login displayed an option to change the account password due to the possibility of a compromise. 
+
+On the laptop screen, the Authenticator option was nested under the ``Try another way'' option and originally greyed out until the QR and 6-digit code setup was completed (Figures~\ref{fig:google-options} and~\ref{fig:google-setup}). Sessions persisted between browser windows, even in new or incognito Chrome windows, while Edge resumed these sessions until a new InPrivate window was used with all other InPrivate windows closed. There was difficulty locating an option to revoke trusted devices.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\linewidth]{GA_13_Prompt1.png}
+\quad
+\includegraphics[width=0.45\linewidth]{GA_14_Prompt2.png}
+\caption{Google prompt before scrolling (left, redacted) and after scrolling (right, redacted), showing the hidden ``No, don't allow'' option}
+\label{fig:google-prompt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=4.5cm]{GA_05_QRSetup.png}
+\quad
+\includegraphics[height=4.5cm]{GA_01_QRScan.jpg}
+\caption{Google Authenticator setup: QR code shown on the laptop (left, redacted) and the scan option in the app (right, photographed because screenshots were blocked)}
+\label{fig:google-setup}
+\end{figure}
+
+\subsection{Microsoft Authenticator}
+
+Microsoft Authenticator was already installed and configured prior to the evaluation. Opening Microsoft Authenticator first required the device to be unlocked if a screen lock had been enabled. Once opened, an Authenticator menu displayed, along with an option for verified IDs. A brief review of the Authenticator menu allowed the user to add accounts (personal, work or school, or other, including Google, Facebook, etc.), a QR code scanner, search accounts, and change settings.
+
+Signing into Workday resulted in a sign-in confirmation prompt, noting the authentication attempt source description, app name, and general location on a map, while requesting approval with a verification number (Figure~\ref{fig:ms-prompt}). Entering the wrong number resulted in a denial of access and entering the correct number resulted in an approval. Like Google Authenticator, when attempting to generate screenshots through the smartphone for use as artifacts, this action was blocked and resulted in a black image. To obtain these artifacts, a laptop webcam was used to photograph the phone. Every new opening of the application required the screen to be unlocked, and every use of the application required the phone to be unlocked at the start and completion of each MFA attempt. Once authentication was successful, page loads were incrementally slower on each run. On the number verification prompt, there was an additional option for ``I can't see the number.'' Selecting this option seemed to simply show the prompt again after three seconds, which was confusing. Similarly to Google Authenticator, the entire pop-up did not fit neatly on the screen and required scrolling to see the entirety. Another option of selecting ``No, it's not me'' was not included in the evaluation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.5\linewidth]{MA_01_Prompt.jpg}
+\caption{Microsoft Authenticator sign-in prompt with general location map and number verification (photographed because screenshots were blocked, redacted)}
+\label{fig:ms-prompt}
+\end{figure}
+
+\subsection{Windows Hello for Business}
+
+Facial recognition requires a camera compatible with Windows Hello Face, whereas fingerprint recognition needs a fingerprint scanner compatible with Windows Hello Fingerprint. The fingerprint recognition option was unavailable on the test device due to the lack of a fingerprint sensor, so the PIN and facial recognition options were tested. 
+
+\subsubsection{PIN}
+
+Once the PIN sign-in option was easily enabled through a Windows account settings toggle, the Windows login screen simply asked for a PIN to be entered, rather than a password. As noted by Microsoft, the PIN is specific and local to the device via TPM \cite{WindowsHello2026, MicrosoftPasswordless2026}. Entering an incorrect PIN returned a message that the PIN is incorrect and to try again, and entering the correct PIN unlocked the operating system for use. In total, signing in with the PIN required three steps of waking up the device, hitting the Enter key, and entering a PIN. Three tests resulted in an average total of 3.6 seconds to unlock Windows and allow interaction with the desktop, including the time needed to type in the PIN using the numeric keypad on the attached USB keyboard. The PIN login screen also provided a sign-in options link to reset the PIN or log in with a traditional password. Selecting a PIN reset asked for a password first, then initiated the PIN reset process. In the bottom-right corner of the screen, an Accessibility (Ease of Use) button allowed the selection of various options, including Magnifier, Contrast Themes, Narrator, Voice Access, On-Screen Keyboard, Sticky Keys, and Filter Keys, but they were not included as part of this test.
+
+\subsubsection{Hello Face}
+
+With the PIN test completed, Windows Hello Face was then enabled through Windows account settings, first requiring successful PIN entry to proceed. A setting to automatically dismiss the lock screen upon Windows performing a successful face recognition was enabled by default. The initial setup used the built-in webcam of the laptop, rather than the USB webcam attached to the external monitor. This behavior was inconvenient, as repositioning of the device was required for the camera to set up face recognition; however, the setup completed successfully within about five seconds. Glasses were not worn while completing the initial face recognition. There was a message suggesting that recognition could be improved for glasses wearers by going through the setup again, but the setup was not repeated. Going back into the setup options, there was also a feature available to enhance facial recognition protection, as well as making the sign-in "more personal" through improved recognition, which was the prompt that was previously dismissed following the initial face recognition. Turning on enhanced facial recognition protection required administrator privileges and a device restart, which added inconvenience to the process. There was also an option to select a preferred Windows Hello camera, but the USB camera was not selectable. If multiple compatible cameras were available, they would be selectable there.
+
+Back at the login screen after a single step of waking up the device, an on-screen indicator with an animated eye showed that the camera was searching for a face and clicking the sign-in options link now showed additional icons for a key (password), keypad (PIN), and face (facial recognition). Hitting the Enter key was not needed to get the face search to begin, and the scan worked to unlock Windows within an observed couple of seconds whether or not glasses were being worn. Three tests resulted in an average total of 2.1 seconds to unlock Windows and allow interaction with the desktop. When a face was not detected, a prompt appeared to suggest that the user's face be centered and looking directly at the camera. If a face was not detected within around seven seconds, a message indicated a face was not recognized, and the password entry fallback appeared (Figure~\ref{fig:whfb-face}). When testing three times with another person, the recognition failure occurred after an average of 4.8 seconds. In comparison to PIN, both methods were completed in a matter of seconds, but the PIN required two additional steps.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=8cm]{WHfB_05_FaceScan.jpg}
+\quad
+\includegraphics[height=8cm]{WHfB_06_Failed.jpg}
+\caption{WHfB Hello Face sign-in: camera searching for a face with eye animation (left) and the password fallback after face recognition failed (right)}
+\label{fig:whfb-face}
+\end{figure}
+
+\section{Discussion \& Challenges}
+
+Completing the usability testing was important towards filling in the study gap noted by Das et al. \cite{DasMFAReview2019}.
+
+\subsection{Functionality}
+
+All four methods scored a 5 because they each worked as expected. WHfB provided multiple options that also performed well, with average total login times of 3.6 seconds (PIN) and 2.1 seconds (Hello Face) over three attempts each, along with alternate sign-in methods and PIN resets. One consideration is that mistyping a PIN or TOTP requires a second entry attempt, whereas face sign-in and Google's number matching on prompts require little to no interactive entry. Repeated PIN entry within a short timespan reduced login times from 4.53 to 3.02 seconds, indicating that practice can result in faster logins. Google Authenticator's usage of offline codes allowed for leveraging MFA in more scenarios, contrasting with Microsoft Authenticator requiring internet for push prompts (Table~\ref{tab:cost-attack-reliability}).
+
+\subsection{Design}
+
+While Google Authenticator and Microsoft Authenticator both required five steps to complete the process, WHfB needed only three for PIN and one for Hello Face. Scrolling of the pop-ups was necessary for Google Authenticator and Microsoft Authenticator, lowering their design scores. Additionally, when signing into Gmail through a laptop, the Authenticator option was nested under a separate link. During laptop sign-in, the Google Authenticator verification code option was part of an overwhelming list of choices (Figure~\ref{fig:google-options}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{GA_06_OptionsUpdated.png}
+\caption{Google 2-Step Verification sign-in options, with Google Authenticator listed among many alternatives (redacted)}
+\label{fig:google-options}
+\end{figure}
+
+\subsection{Visuals}
+
+The look of Google Authenticator and Microsoft Authenticator resembled their platforms. WHfB used clear icons, and the eye animation for Hello Face was a strong indicator that the feature was active. All interfaces were clean, though some Google Authenticator and Microsoft Authenticator icons appeared vague until selected. The friendly cat illustration on the Google Authenticator app was appreciated (Figure~\ref{fig:google-setup}). With WHfB (PIN), the login screen closely resembled a password entry screen, which could cause confusion as to which login method was selected. The addition of a Google map to the Microsoft sign-in prompt was interesting, even if the actual location was slightly off.
+
+\subsection{Security}
+
+\subsubsection{Authenticator applications}
+
+The constant screen unlocks needed by Microsoft Authenticator provide added stringent protection, but introduce sign-in fatigue and friction, tying into Mohammed and Dziyauddin's observations of security and usability often being at odds with each other \cite{MohammedMFA2023}. Blocking app screenshots was enforced by Google and Microsoft. Google's prompt to match one out of three numbers is easy to guess. Session caching on a computer can be a major issue, as simply trying to force MFA verification to recur was hard to accomplish. The inaccurate location indicated by Google can make observing suspicious sign-ins more difficult to identify. Google disabled the text message verification code option due to more secure options being available.
+
+\subsubsection{WHfB}
+
+Being able to enter a password as a fallback through additional sign-in options can be used as a workaround and negate these MFA mechanisms entirely, aligning with the findings of Klivan et al. \cite{KlivanMFARecovery2023}. However, machines that are Microsoft Entra ID joined can be configured for passwordless entry, essentially removing this option \cite{MicrosoftPasswordlessExp2026}. Although WHfB PINs do not expire by default, they can be configured to expire after one to 730 days depending on policy or registry settings \cite{MicrosoftWHFBPolicySettings2026}. This behavior was experienced during the timeframe of the study, where a new PIN was required (with confirmation) to complete the sign-in process. While regular PIN resets are often considered a security best practice, users may become frustrated with resetting them, forgetting their newest PIN, or typing them slower due to muscle memory of prior PINs, increasing login times. When testing Hello Face with another person, sign-in was unsuccessful and resulted in a message that a face was not recognized, with a fallback to the PIN entry screen.
+
+All four methods offer their own unique security features, such as WHfB storing the key in the TPM (Table~\ref{tab:cost-attack-reliability}).
+
+\subsection{Obstacles}
+
+WHfB selected an unexpected webcam at first, and the USB camera was not usable. Enabling enhanced protection required administrative rights and a restart of the device. Wearing glasses and lighting did not present a challenge during testing. The blocking of screenshots by Google Authenticator and Microsoft Authenticator forced a workaround for collecting image artifacts. Completing repeated testing was time-consuming due to the session caching within and between different browser windows. Windows Hello settings were not shown when accessed through a Remote Desktop session for verification. Once both PIN and Hello Face were enabled, Windows switched back and forth between PIN and Hello Face as the sign-in method, which added extra steps when one method would have been preferred over the other. For MFA methods that require a secondary device, losing access to the device would be problematic and require workarounds or fallbacks.
+
+\subsection{Limitations}
+
+Aside from one additional tester for Hello Face, only one tester performed the rest of the evaluation. No fingerprint sensor was available to use as an additional WHfB sign-in method. To avoid removing existing accounts, only the Google QR setup was newly added and fresh installs of the applications were not tested. In an effort to ensure that existing access was not locked, the ``No, it's not me'' Microsoft Authenticator option was not tested. Timings were manually measured through a stopwatch and may be imprecise, and internet speeds may have had an effect on loading times.
+
+\section{Concluding Remarks}
+
+In conclusion, WHfB (Face) scored the highest with an 18 out of 20 after totaling the Likert scores. Microsoft Authenticator and WHfB (PIN) tied at 17, and Google Authenticator scored the lowest with 16. Once configured and given a proper setup, WHfB (Face) was the fastest and smoothest to perform over time and would be recommended over PIN if the necessary hardware is available. Google Authenticator and Microsoft Authenticator both had pros and cons but are ultimately sufficient depending on the preferences of the individual and the organization. All these solutions provide value through their requirement of an additional security step to access resources, and any of them would be suggested as an effective improvement over solely password-based authentication.
+
+During the evaluation, there were other options identified for additional verification steps through Google and Microsoft, including passkeys for both, and TOTP or passwordless sign-in requests for Microsoft Authenticator. These mechanisms can be evaluated in future studies, and future work will include sharing these findings with classmates and colleagues for feedback, with their suggestions taken into consideration for revisions. Furthermore, this paper can be shared with Microsoft and other vendors at industry and cybersecurity conferences for their review as MFA is further developed.
+
+No ethical concerns were noted and the voluntary participant who assisted with testing Hello Face was thanked for their time but not compensated.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references.bib}
+\end{document}
